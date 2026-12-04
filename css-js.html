@@ -22,6 +22,11 @@ jQuery(document).ready(function ($) {
 		}, 100);
 	};
 
+	/* If we're on a libcal search spaces page, update the browse link */
+  if (window.location.href.startsWith('https://calendar.library.ucsc.edu/r/search/')) {
+    updateBrowseSpaceLink();
+  }
+
 	/* Initialize the megamenu behavior */
 	menuResizeEvent();
 
@@ -217,6 +222,36 @@ function reformatMoreTags() {
             };
         };
     }
+}
+
+/* Update the browse all spaces block on the libcal search pages */
+function updateBrowseSpaceLink(urlString = window.location.href) {
+  const spaceData = {
+    '34977': { lid: '16577', name: 'McHenry Library Study Rooms' },
+    '34974': { lid: '16577', name: 'DSC Lab spaces' },
+    '34972': { lid: '16578', name: 'S&E Library Study Rooms' },
+    '34976': { lid: '16578', name: 'DSI equipment' }
+  };
+
+  const url = new URL(urlString);
+  const gid = url.searchParams.get('gid');
+  const match = spaceData[gid];
+
+  if (!match) return; // Exit if gid isn't in the map
+
+  const container = document.getElementById('browse-space-blocks');
+  if (!container) return;
+
+  const link = container.querySelector('a');
+  const locSpan = container.querySelector('.loc');
+
+  if (link) {
+    link.href = `https://calendar.library.ucsc.edu/spaces?lid=${match.lid}&gid=${gid}`;
+  }
+
+  if (locSpan) {
+    locSpan.textContent = match.name;
+  }
 }
 
 </script>
@@ -1352,10 +1387,10 @@ a.s-lc-item-more-info {
 	background-position: right top;
 }
 
-#browse-space-blocks a span {
+#browse-space-blocks a span.link {
 	color: #003c6c;
 }
-#browse-space-blocks a:hover span {
+#browse-space-blocks a:hover span.link {
 	color: #006aad;
 	text-decoration: underline;
 	text-decoration-color: #ffc500;
